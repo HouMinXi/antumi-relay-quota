@@ -202,7 +202,8 @@ describe('OmniRoute cached windows mode', () => {
     expect(serialized).not.toContain('bob@example.com')
     expect(serialized).not.toContain('noprov-fallback@example.com')
     expect(serialized).not.toContain('@')
-    expect(serialized).not.toContain('99')
+    // Compare exact window percentages rather than substring '99', which could appear inside resetsAt ms timestamps.
+    expect((r.windows ?? []).map((w) => w.usedPercent).sort((a, b) => a - b)).toEqual([20, 40, 50])
 
     // Only read-only GET endpoints were called, never any refresh POST.
     expect(state.hits.every((h) => h.method === 'GET')).toBe(true)
