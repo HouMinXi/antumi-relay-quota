@@ -1,0 +1,142 @@
+{
+  "id": "houminxi.relay-quota",
+  "version": "0.1.0",
+  "name": "中转网关额度",
+  "description": "在额度页和底栏显示自定义中转接口的令牌余额或 OmniRoute 缓存套餐窗口。只读接口，不改动任何配置。",
+  "translations": {
+    "en": {
+      "name": "Relay quota",
+      "description": "Shows token balance from New API compatible gateways or cached plan windows from OmniRoute in Antumi's quota views. Read-only."
+    }
+  },
+  "engines": {
+    "antumi": ">=0.23.4-beta.4 <1.0.0"
+  },
+  "contributes": {
+    "quotas": [
+      {
+        "id": "relay",
+        "title": "中转额度",
+        "translations": {
+          "en": { "title": "Relay quota" }
+        },
+        "icon": { "path": "M4 13a6 6 0 1 1 12 0M10 13l3-4" }
+      }
+    ],
+    "settings": [
+      {
+        "key": "mode",
+        "type": "select",
+        "label": "读取模式",
+        "translations": { "en": { "label": "Source mode" } },
+        "required": true,
+        "default": "newapi",
+        "bindsCredential": true,
+        "options": [
+          { "value": "newapi", "label": "New API 令牌额度 (/api/usage/token)" },
+          { "value": "omniroute", "label": "OmniRoute 缓存套餐窗口" }
+        ],
+        "hint": "选 New API 令牌额度读一个网关的令牌余额；选 OmniRoute 读 W1 等 OmniRoute 网关已经缓存好的套餐窗口（只读缓存，不触发上游刷新）。"
+      },
+      {
+        "key": "endpoint",
+        "type": "url",
+        "label": "服务地址",
+        "translations": { "en": { "label": "Endpoint URL" } },
+        "required": true,
+        "bindsCredential": true,
+        "placeholder": "https://your-gateway.example.com"
+      },
+      {
+        "key": "token",
+        "type": "secret",
+        "label": "访问令牌",
+        "translations": { "en": { "label": "Access token" } },
+        "required": true,
+        "hint": "New API 模式填令牌 API Key（sk-...）；OmniRoute 模式填管理令牌（admin token）。只放在请求头里发送。"
+      },
+      {
+        "key": "unit",
+        "type": "select",
+        "label": "New API 额度单位",
+        "translations": { "en": { "label": "New API quota unit" } },
+        "required": true,
+        "default": "points",
+        "options": [
+          { "value": "points", "label": "原始点数（不换算）" },
+          { "value": "usd", "label": "美元 $（按换算除数折算）" },
+          { "value": "cny", "label": "人民币 ¥（按换算除数折算）" }
+        ],
+        "hint": "New API 默认 1 美元 = 500000 额度点；如你的网关改过 QuotaPerUnit，在下面对应改除数。"
+      },
+      {
+        "key": "quotaPerUnit",
+        "type": "text",
+        "label": "每单位额度点数",
+        "translations": { "en": { "label": "Quota points per currency unit" } },
+        "required": true,
+        "default": "500000",
+        "mono": true
+      },
+      {
+        "key": "connectionId",
+        "type": "text",
+        "label": "OmniRoute 连接 ID（可选）",
+        "translations": { "en": { "label": "OmniRoute connection ID (optional)" } },
+        "required": false,
+        "hint": "只用于 OmniRoute 模式：填写后只看该连接的套餐窗口；留空则汇总符合条件的连接窗口。"
+      },
+      {
+        "key": "providerFilter",
+        "type": "text",
+        "label": "OmniRoute 服务商过滤（可选）",
+        "translations": { "en": { "label": "OmniRoute provider filter (optional)" } },
+        "required": false,
+        "hint": "只用于 OmniRoute 模式：按连接的服务商名做大小写不敏感的包含过滤（如 codex、openai-compatible）。不会读取连接邮箱名做标签。"
+      },
+      {
+        "key": "maxAgeHours",
+        "type": "select",
+        "label": "OmniRoute 缓存最长保留时长",
+        "translations": { "en": { "label": "OmniRoute max cache age" } },
+        "required": true,
+        "default": "24",
+        "options": [
+          { "value": "1", "label": "1 小时以内" },
+          { "value": "6", "label": "6 小时以内" },
+          { "value": "24", "label": "24 小时以内" },
+          { "value": "72", "label": "72 小时以内" }
+        ],
+        "hint": "过滤 fetchedAt 过旧的缓存快照，避免把几个月没刷新的数字当成当前额度。"
+      },
+      {
+        "key": "every",
+        "type": "select",
+        "label": "刷新间隔",
+        "translations": { "en": { "label": "Refresh interval" } },
+        "required": true,
+        "default": "15",
+        "options": [
+          { "value": "5", "label": "5 分钟" },
+          { "value": "15", "label": "15 分钟" },
+          { "value": "30", "label": "30 分钟" },
+          { "value": "60", "label": "1 小时" },
+          { "value": "120", "label": "2 小时" },
+          { "value": "240", "label": "4 小时" }
+        ]
+      }
+    ]
+  },
+  "entry": {
+    "runtime": "node",
+    "main": "main.mjs"
+  },
+  "access": {
+    "antumi": [],
+    "network": [],
+    "files": [],
+    "processes": [],
+    "networkFromSettings": true
+  },
+  "env": []
+}
